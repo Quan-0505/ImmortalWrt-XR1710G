@@ -24,7 +24,7 @@
 面向 **Gemtek / Brightspeed XR1710G**（Airoha AN7581GT，2 GB RAM / 512 MB NAND / Wi-Fi 7 MT7996AV）
 的 ImmortalWrt 25.12 固件。固件在 GitHub Releases 发布。
 
-- **本版预装**：Rust daed 3.2.2、Panabit AppDPI 和 Vantage 1.2.0，已移除 KIX DNS。
+- **本版预装**：Rust daed 3.2.2、Panabit AppDPI 2026.12.03-r1 和 Vantage 1.3.0，已移除 KIX DNS。
 - **默认管理地址 `192.168.2.1`**（`CONFIG_TARGET_PREINIT_IP` / `PREINIT_BROADCAST`）；
 - **补齐 daed 的 eBPF 内核前提**（BTF / BPF / veth / clsact / Netkit），并裁掉用不到的第三方插件；
 - **两套 XR1710G 布局**：`1710.config` 构建 UBI 镜像，`1710-factory.config` 构建原厂分区镜像。两套镜像不能互刷。
@@ -36,13 +36,20 @@
 
 - **代理**：在 LuCI 的 **服务 → daed** 打开 Rust daed。升级前先备份订阅、节点和规则。
 - **应用识别**：在 **状态 → 应用识别** 查看 Panabit AppDPI 的设备与流量统计。
-- **默认主题**：Vantage 1.2.0。
+- **默认主题**：Vantage 1.3.0。
 - **默认管理地址**：`192.168.2.1`（`CONFIG_TARGET_PREINIT_IP` / `PREINIT_BROADCAST`）。
 - **内核**：开启 `DEBUG_INFO_BTF`、`BPF`、`BPF_SYSCALL`、`BPF_JIT(_ALWAYS_ON)`、`VETH`、
   `NET_SCH_INGRESS`、`NET_CLS_ACT`、`NET_CLS_BPF`、`NETKIT`，并关闭 `DEBUG_INFO_REDUCED`，生成完整 BTF
   （daed 的 eBPF/CO-RE 依赖它）。
 - **设备范围**：XR1710G，支持 `gemtek_xr1710g-ubi`（UBI）与 `gemtek_xr1710g`（原厂分区）两种配置。
-## 最近变更（2026-11）
+## 最近变更
+
+### 2026-12-04 · AN7581 温控更新、AppDPI 与 Vantage
+
+- 同步 ImmortalWrt 的 AN7581 温度传感器、温控中断顺序和 SMC eFuse 读取修复。
+- 更新 packages、LuCI、Bandix、helloworld、PushBot 与 AC Controller feed。保留了既有九个 feed 补丁。
+- 内核保持 Linux 6.18.60，Rust daed 保持 3.2.2。AppDPI 更新至 2026.12.03-r1，Vantage 更新至 1.3.0。
+- 双布局镜像经 FIT、DTB、SHA-256 和包权限核验。版本与校验值见 [Release 20261204-ca829bb8](https://github.com/Quan-0505/ImmortalWrt-XR1710G/releases/tag/20261204-ca829bb8)，feed 版本见 [构建来源](docs/xr1710g-build-20261204.md)。
 
 ### 2026-11-24 · Linux 6.18.60、Rust daed、AppDPI 与 Vantage
 
@@ -102,14 +109,14 @@
 
 ## 📦 固件下载
 
-[20261124-f9e24008](https://github.com/Quan-0505/ImmortalWrt-XR1710G/releases/tag/20261124-f9e24008) 提供两种闪存布局的镜像。
+[20261204-ca829bb8](https://github.com/Quan-0505/ImmortalWrt-XR1710G/releases/tag/20261204-ca829bb8) 提供两种闪存布局的镜像。
 
 | 当前设备的闪存布局 | 下载 |
 | --- | --- |
-| 原厂 U-Boot 分区 | [原厂分区 sysupgrade 镜像](https://github.com/Quan-0505/ImmortalWrt-XR1710G/releases/download/20261124-f9e24008/immortalwrt-naoki66-xr1710g-20261124-f9e24008-airoha-an7581-gemtek_xr1710g-squashfs-sysupgrade.itb) |
-| 已安装 OpenWrt U-Boot 的 UBI 布局 | [UBI sysupgrade 镜像](https://github.com/Quan-0505/ImmortalWrt-XR1710G/releases/download/20261124-f9e24008/immortalwrt-naoki66-xr1710g-20261124-f9e24008-airoha-an7581-gemtek_xr1710g-ubi-squashfs-sysupgrade.itb) |
+| 原厂 U-Boot 分区 | [原厂分区 sysupgrade 镜像](https://github.com/Quan-0505/ImmortalWrt-XR1710G/releases/download/20261204-ca829bb8/immortalwrt-naoki66-xr1710g-20261204-ca829bb8-airoha-an7581-gemtek_xr1710g-squashfs-sysupgrade.itb) |
+| 已安装 OpenWrt U-Boot 的 UBI 布局 | [UBI sysupgrade 镜像](https://github.com/Quan-0505/ImmortalWrt-XR1710G/releases/download/20261204-ca829bb8/immortalwrt-naoki66-xr1710g-20261204-ca829bb8-airoha-an7581-gemtek_xr1710g-ubi-squashfs-sysupgrade.itb) |
 
-[自定义 APK 包](https://github.com/Quan-0505/ImmortalWrt-XR1710G/releases/download/20261124-f9e24008/custom-feeds-aarch64_cortex-a53.tar.gz) · [SHA-256 校验值](https://github.com/Quan-0505/ImmortalWrt-XR1710G/releases/tag/20261124-f9e24008#构建与校验)
+[自定义 APK 包](https://github.com/Quan-0505/ImmortalWrt-XR1710G/releases/download/20261204-ca829bb8/custom-feeds-aarch64_cortex-a53.tar.gz) · [SHA-256 校验值](https://github.com/Quan-0505/ImmortalWrt-XR1710G/releases/tag/20261204-ca829bb8#构建与校验)
 
 **两种布局不能互刷。** 选择与当前设备布局匹配的镜像，刷写细节见 [🚀 快速开始](#-快速开始)。[所有历史版本](https://github.com/Quan-0505/ImmortalWrt-XR1710G/releases)
 
@@ -150,7 +157,7 @@
 ## 🔧 自行编译
 
 
-20261124-f9e24008 由本地构建机产出，源码基线见 [构建标签](https://github.com/Quan-0505/ImmortalWrt-XR1710G/tree/20261124-f9e24008)。以下 GitHub Actions 与本地构建示例对应旧版 KIX DNS / Go KDAE / footstrap 组合。
+20261204-ca829bb8 由本地构建机产出，源码与 feed 版本见 [构建来源](docs/xr1710g-build-20261204.md)。以下 GitHub Actions 与本地构建示例对应旧版 KIX DNS / Go KDAE / footstrap 组合。
 
 ### GitHub Actions（旧版流程）
 
