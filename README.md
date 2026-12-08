@@ -2,7 +2,7 @@
 
 # ImmortalWrt for Gemtek / Brightspeed XR1710G
 
-**ImmortalWrt 25.12 定制固件 · Rust daed · Panabit AppDPI · Vantage 默认主题**
+**ImmortalWrt 25.12 定制固件 · Rust daed · Vantage 默认主题**
 
 [![Build](https://img.shields.io/github/actions/workflow/status/Quan-0505/ImmortalWrt-XR1710G/build-firmware.yml?branch=master&label=Build&style=flat-square)](https://github.com/Quan-0505/ImmortalWrt-XR1710G/actions/workflows/build-firmware.yml)
 [![Upstream](https://img.shields.io/badge/upstream-naoki66%2FImmortalWrt--for--Gemtek--brightspeed-blue?style=flat-square)](https://github.com/naoki66/ImmortalWrt-for-Gemtek-brightspeed)
@@ -24,7 +24,7 @@
 面向 **Gemtek / Brightspeed XR1710G**（Airoha AN7581GT，2 GB RAM / 512 MB NAND / Wi-Fi 7 MT7996AV）
 的 ImmortalWrt 25.12 固件。固件在 GitHub Releases 发布。
 
-- **本版预装**：Rust daed 3.2.4、Panabit AppDPI 2026.12.07-r982 和 Vantage 1.3.2，已移除 KIX DNS。
+- **本版预装**：Rust daed 3.2.4 与 Vantage 1.3.2，已移除 KIX DNS。
 - **默认管理地址 `192.168.2.1`**（`CONFIG_TARGET_PREINIT_IP` / `PREINIT_BROADCAST`）；
 - **补齐 daed 的 eBPF 内核前提**（BTF / BPF / veth / clsact / Netkit），并裁掉用不到的第三方插件；
 - **两套 XR1710G 布局**：`1710.config` 构建 UBI 镜像，`1710-factory.config` 构建原厂分区镜像。两套镜像不能互刷。
@@ -35,7 +35,6 @@
 ## 🧭 本仓库做了什么
 
 - **代理**：在 LuCI 的 **服务 → daed** 打开 Rust daed。升级前先备份订阅、节点和规则。
-- **应用识别**：在 **状态 → 应用识别** 查看 Panabit AppDPI 的设备与流量统计。
 - **默认主题**：Vantage 1.3.2。
 - **默认管理地址**：`192.168.2.1`（`CONFIG_TARGET_PREINIT_IP` / `PREINIT_BROADCAST`）。
 - **内核**：开启 `DEBUG_INFO_BTF`、`BPF`、`BPF_SYSCALL`、`BPF_JIT(_ALWAYS_ON)`、`VETH`、
@@ -47,20 +46,19 @@
 ### 2026-12-08 · Linux 6.18.66 与 Rust daed 3.2.4
 
 - 更新 Linux 6.18.66、Airoha 温控和 hostapd 修复。
-- Rust daed 升到 3.2.4，默认主题 Vantage 升到 1.3.2，AppDPI 升到 2026.12.07。
+- Rust daed 升到 3.2.4，默认主题 Vantage 升到 1.3.2。
 - 双布局的源码及 feeds 版本见 [本次构建来源](docs/xr1710g-build-20261208.md)。
 
-### 2026-12-04 · AN7581 温控更新、AppDPI 与 Vantage
+### 2026-12-04 · AN7581 温控更新与 Vantage
 
 - 同步 ImmortalWrt 的 AN7581 温度传感器、温控中断顺序和 SMC eFuse 读取修复。
 - 更新 packages、LuCI、Bandix、helloworld、PushBot 与 AC Controller feed。保留了既有九个 feed 补丁。
-- 内核保持 Linux 6.18.60，Rust daed 保持 3.2.2。AppDPI 更新至 2026.12.03-r1，Vantage 更新至 1.3.0。
+- 内核保持 Linux 6.18.60，Rust daed 保持 3.2.2，Vantage 更新至 1.3.0。
 - 双布局镜像经 FIT、DTB、SHA-256 和包权限核验。版本与校验值见 [Release 20261204-ca829bb8](https://github.com/Quan-0505/ImmortalWrt-XR1710G/releases/tag/20261204-ca829bb8)，feed 版本见 [构建来源](docs/xr1710g-build-20261204.md)。
 
-### 2026-11-24 · Linux 6.18.60、Rust daed、AppDPI 与 Vantage
+### 2026-11-24 · Linux 6.18.60、Rust daed 与 Vantage
 
 - 切换至 [Rust daed v3.2.2](https://github.com/Quan-0505/rust-daed/releases/tag/v3.2.2)，使用独立的 `/etc/daed-rust/` 数据目录。从 Go KDAE 升级时，先导出订阅、节点和规则，再导入 Rust daed。
-- 新增 [Panabit AppDPI](https://github.com/SuLingGG/panabit-appdpi)，修复 LuCI 读取设备与 IP 统计所需的权限。
 - 将 [Vantage](https://github.com/anothaDev/luci-theme-vantage) 设为默认主题，修复静态资源读取权限。
 - 双布局镜像与 SHA-256 见 [Release 20261124-f9e24008](https://github.com/Quan-0505/ImmortalWrt-XR1710G/releases/tag/20261124-f9e24008)。原厂分区基础版已实机验证，最终打包镜像已核验分区布局、软件包与修复内容。
 
@@ -165,9 +163,9 @@
 
 本次源码与 feed 版本见 [构建来源](docs/xr1710g-build-20261208.md)。
 
-GitHub Actions 选择 **Build Firmware**。原厂布局使用 `1710-factory.config`，UBI 布局使用 `1710.config`。构建私有 AppDPI 需要仓库的 `APPDPI_READ_TOKEN` Secret 具备只读权限。选择 `release_type = none` 可仅输出供验收的 Artifacts。
+GitHub Actions 选择 **Build Firmware**。原厂布局使用 `1710-factory.config`，UBI 布局使用 `1710.config`。选择 `release_type = none` 可仅输出供验收的 Artifacts。
 
-本地构建先更新 feeds，再用与 CI 共用的脚本准备 Rust daed 和 XR1710G 包。第二个脚本的两个参数分别为指定提交的 Vantage checkout 与 AppDPI 源码快照，版本见构建来源。
+本地构建先更新 feeds，再运行与 CI 共用的脚本准备 Rust daed 及本地自定义包，版本见构建来源。
 
 ```bash
 ./scripts/feeds update -a
@@ -175,8 +173,6 @@ GitHub Actions 选择 **Build Firmware**。原厂布局使用 `1710-factory.conf
 FEED_PATCHES_STRICT=1 bash scripts/apply-feed-patches.sh
 bash scripts/fix-stale-golang-host.sh
 bash scripts/prepare-rust-daed.sh
-bash scripts/prepare-xr1710g-plugins.sh /path/to/vantage /path/to/appdpi
-export APPDFI_SRC_DIR=/path/to/appdpi
 
 mkdir -p feeds/luci/themes/luci-theme-footstrap/po/zh_Hans
 cp PATCH/theme-footstrap-zh/zh_Hans/footstrap.po feeds/luci/themes/luci-theme-footstrap/po/zh_Hans/
