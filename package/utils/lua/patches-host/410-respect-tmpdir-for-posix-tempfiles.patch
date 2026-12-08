@@ -1,0 +1,28 @@
+Use TMPDIR for mkstemp so host-side Lua works in isolated builds.
+
+--- a/src/luaconf.h
++++ b/src/luaconf.h
+@@ -567,13 +567,17 @@
+ #if defined(loslib_c) || defined(luaall_c)
+ 
+ #if defined(LUA_USE_MKSTEMP)
++#include <limits.h>
+ #include <unistd.h>
+-#define LUA_TMPNAMBUFSIZE	32
+-#define lua_tmpnam(b,e)	{ \
+-	strcpy(b, "/tmp/lua_XXXXXX"); \
+-	e = mkstemp(b); \
+-	if (e != -1) close(e); \
+-	e = (e == -1); }
++#define LUA_TMPNAMBUFSIZE PATH_MAX
++#define lua_tmpnam(b,e) { \
++  const char *dir = getenv("TMPDIR"); \
++  int n; \
++  if (dir == NULL || *dir == '\0') dir = "/tmp"; \
++  n = snprintf(b, LUA_TMPNAMBUFSIZE, "%s/lua_XXXXXX", dir); \
++  e = (n < 0 || n >= LUA_TMPNAMBUFSIZE) ? -1 : mkstemp(b); \
++  if (e != -1) close(e); \
++  e = (e == -1); }
+ 
+ #else
+ #define LUA_TMPNAMBUFSIZE	L_tmpnam

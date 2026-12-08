@@ -21,7 +21,7 @@ return view.extend({
 		// Replace the launcher in history so Back returns to the previous LuCI page.
 		window.location.replace(target.href);
 		return E('div', {}, [
-			E('h2', {}, [ 'daed · Go KDAE' ]),
+			E('h2', {}, [ 'daed · Rust DAED' ]),
 			E('a', { 'class': 'cbi-button cbi-button-action', 'href': target.href }, [ _('Open management page') ])
 		]);
 	},

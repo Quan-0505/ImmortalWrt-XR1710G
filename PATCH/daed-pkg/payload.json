@@ -1,9 +1,11 @@
 {
-  "repository": "Quan-0505/daed-kdae",
-  "tag": "v2.2.6-kdae",
-  "asset": "daed-kdae-r2s-v2.apk",
-  "archive_sha256": "02992437896f1208ef82556b9df6de20961dc71e36b5fd21f6d2d727becb553e",
-  "binary_sha256": "3e3408079b69f0f4e18d4e8d123f7b80df71aa7f79369a14e0e81c47a8f6d03a",
-  "binary_version": "v2.2.6-kdae",
-  "source_commit": "9fd53ad23972b1d5f77cdd8c683513d1b0d3445c"
+  "repository": "Quan-0505/rust-daed",
+  "tag": "v3.2.4",
+  "asset": "rust-daed-r2s-v2.apk",
+  "archive_sha256": "f03d66645fe0d89031ae4af1526474e861e394ea51f639f66b53bf95b61dc964",
+  "binary_sha256": "acf5a903276a929bd9663e4ce7eade5e551178c6c5f7886f6eb1cac2c62f9411",
+  "binary_version": "version=v3.2.4",
+  "ui_revision": "12548f7352a0",
+  "web_files": 103,
+  "source_commit": "39f33e56a4009b8dd85252ca09d5f7dcfdfbdd02"
 }
