@@ -24,7 +24,7 @@
 面向 **Gemtek / Brightspeed XR1710G**（Airoha AN7581GT，2 GB RAM / 512 MB NAND / Wi-Fi 7 MT7996AV）
 的 ImmortalWrt 25.12 固件。固件在 GitHub Releases 发布。
 
-- **本版预装**：Rust daed 3.2.2、Panabit AppDPI 2026.12.03-r1 和 Vantage 1.3.0，已移除 KIX DNS。
+- **本版预装**：Rust daed 3.2.4、Panabit AppDPI 2026.12.07-r982 和 Vantage 1.3.2，已移除 KIX DNS。
 - **默认管理地址 `192.168.2.1`**（`CONFIG_TARGET_PREINIT_IP` / `PREINIT_BROADCAST`）；
 - **补齐 daed 的 eBPF 内核前提**（BTF / BPF / veth / clsact / Netkit），并裁掉用不到的第三方插件；
 - **两套 XR1710G 布局**：`1710.config` 构建 UBI 镜像，`1710-factory.config` 构建原厂分区镜像。两套镜像不能互刷。
@@ -36,13 +36,19 @@
 
 - **代理**：在 LuCI 的 **服务 → daed** 打开 Rust daed。升级前先备份订阅、节点和规则。
 - **应用识别**：在 **状态 → 应用识别** 查看 Panabit AppDPI 的设备与流量统计。
-- **默认主题**：Vantage 1.3.0。
+- **默认主题**：Vantage 1.3.2。
 - **默认管理地址**：`192.168.2.1`（`CONFIG_TARGET_PREINIT_IP` / `PREINIT_BROADCAST`）。
 - **内核**：开启 `DEBUG_INFO_BTF`、`BPF`、`BPF_SYSCALL`、`BPF_JIT(_ALWAYS_ON)`、`VETH`、
   `NET_SCH_INGRESS`、`NET_CLS_ACT`、`NET_CLS_BPF`、`NETKIT`，并关闭 `DEBUG_INFO_REDUCED`，生成完整 BTF
   （daed 的 eBPF/CO-RE 依赖它）。
 - **设备范围**：XR1710G，支持 `gemtek_xr1710g-ubi`（UBI）与 `gemtek_xr1710g`（原厂分区）两种配置。
 ## 最近变更
+
+### 2026-12-08 · Linux 6.18.66 与 Rust daed 3.2.4
+
+- 更新 Linux 6.18.66、Airoha 温控和 hostapd 修复。
+- Rust daed 升到 3.2.4，默认主题 Vantage 升到 1.3.2，AppDPI 升到 2026.12.07。
+- 双布局的源码及 feeds 版本见 [本次构建来源](docs/xr1710g-build-20261208.md)。
 
 ### 2026-12-04 · AN7581 温控更新、AppDPI 与 Vantage
 
@@ -113,10 +119,10 @@
 
 | 当前设备的闪存布局 | 下载 |
 | --- | --- |
-| 原厂 U-Boot 分区 | [原厂分区 sysupgrade 镜像](https://github.com/Quan-0505/ImmortalWrt-XR1710G/releases/download/20261204-ca829bb8/immortalwrt-naoki66-xr1710g-20261204-ca829bb8-airoha-an7581-gemtek_xr1710g-squashfs-sysupgrade.itb) |
-| 已安装 OpenWrt U-Boot 的 UBI 布局 | [UBI sysupgrade 镜像](https://github.com/Quan-0505/ImmortalWrt-XR1710G/releases/download/20261204-ca829bb8/immortalwrt-naoki66-xr1710g-20261204-ca829bb8-airoha-an7581-gemtek_xr1710g-ubi-squashfs-sysupgrade.itb) |
+| 原厂 U-Boot 分区 | [原厂分区 sysupgrade 镜像](https://github.com/Quan-0505/ImmortalWrt-XR1710G/releases/download/20261208-9223df67/immortalwrt-naoki66-xr1710g-20261208-9223df67-airoha-an7581-gemtek_xr1710g-squashfs-sysupgrade.itb) |
+| 已安装 OpenWrt U-Boot 的 UBI 布局 | [UBI sysupgrade 镜像](https://github.com/Quan-0505/ImmortalWrt-XR1710G/releases/download/20261208-9223df67/immortalwrt-naoki66-xr1710g-20261208-9223df67-airoha-an7581-gemtek_xr1710g-ubi-squashfs-sysupgrade.itb) |
 
-[自定义 APK 包](https://github.com/Quan-0505/ImmortalWrt-XR1710G/releases/download/20261204-ca829bb8/custom-feeds-aarch64_cortex-a53.tar.gz) · [SHA-256 校验值](https://github.com/Quan-0505/ImmortalWrt-XR1710G/releases/tag/20261204-ca829bb8#构建与校验)
+[自定义 APK 包](https://github.com/Quan-0505/ImmortalWrt-XR1710G/releases/download/20261208-9223df67/custom-feeds-aarch64_cortex-a53.tar.gz) · [SHA-256 校验值](https://github.com/Quan-0505/ImmortalWrt-XR1710G/releases/tag/20261208-9223df67#构建与校验)
 
 **两种布局不能互刷。** 选择与当前设备布局匹配的镜像，刷写细节见 [🚀 快速开始](#-快速开始)。[所有历史版本](https://github.com/Quan-0505/ImmortalWrt-XR1710G/releases)
 
@@ -157,50 +163,34 @@
 ## 🔧 自行编译
 
 
-20261204-ca829bb8 由本地构建机产出，源码与 feed 版本见 [构建来源](docs/xr1710g-build-20261204.md)。以下 GitHub Actions 与本地构建示例对应旧版 KIX DNS / Go KDAE / footstrap 组合。
+本次源码与 feed 版本见 [构建来源](docs/xr1710g-build-20261208.md)。
 
-### GitHub Actions（旧版流程）
+GitHub Actions 选择 **Build Firmware**。原厂布局使用 `1710-factory.config`，UBI 布局使用 `1710.config`。构建私有 AppDPI 需要仓库的 `APPDPI_READ_TOKEN` Secret 具备只读权限。选择 `release_type = none` 可仅输出供验收的 Artifacts。
 
-1. Actions → **Build Firmware** → Run workflow；
-2. 参数：`config_seed = 1710.config`（UBI 布局，默认）或 `1710-factory.config`（原版 U-Boot 分区）、`release_type = none | prerelease | release`；
-3. 产物：运行页面的 Artifacts（`gemtek-<种子名>-firmware`），或 `release_type` 非 `none` 时自动创建 Release。
-
-构建流程（`.github/workflows/build-firmware.yml`）在标准 ImmortalWrt 流程之上多了三步：
-
-| 步骤 | 作用 |
-|------|------|
-| `Prepare kixdns and daed packages` | 拉取 kixdns 源码与 daed 包定义到 `package/new/`，并把 BTF/BPF/veth/clsact 写进 airoha 子目标的内核片段（`target/linux/airoha/*/config-6.*`） |
-| `Fetch plugin prebuilt payloads (kixdns + daed)` | 下载两个插件的预编译载荷并解包到 `package/new/*/prebuilt*/`；daed 的 WebUI **直接用载荷自带的那份**（不再叠加仓库里的旧覆盖层） |
-| `Prepare footstrap theme (LuCI)` | 按 pin 拉取 footstrap 主题源码放进 `package/new/`，并带上自译中文 po（生成 `luci-i18n-footstrap-zh-cn`） |
-| `Verify plugin integration (kixdns + daed)` | **构建后闸门**：校验 `.config` 插件与主题开关、内核 `.config` 里的 BTF/BPF/veth/clsact、产物中的插件包与镜像文件、以及**镜像 manifest 里确实有 footstrap 主题**；任一项缺失即判定失败，避免产出「插件/主题没装上」的固件 |
-
-### 本地构建（可选）
+本地构建先更新 feeds，再用与 CI 共用的脚本准备 Rust daed 和 XR1710G 包。第二个脚本的两个参数分别为指定提交的 Vantage checkout 与 AppDPI 源码快照，版本见构建来源。
 
 ```bash
-git clone https://github.com/Quan-0505/ImmortalWrt-XR1710G.git
-cd ImmortalWrt-XR1710G
 ./scripts/feeds update -a
 ./scripts/feeds install -a
+FEED_PATCHES_STRICT=1 bash scripts/apply-feed-patches.sh
 bash scripts/fix-stale-golang-host.sh
-bash scripts/apply-feed-patches.sh
+bash scripts/prepare-rust-daed.sh
+bash scripts/prepare-xr1710g-plugins.sh /path/to/vantage /path/to/appdpi
+export APPDFI_SRC_DIR=/path/to/appdpi
 
-# 插件装配（与 CI 一致）：kixdns 源码 + daed 包定义
-git clone -q --depth 1 -b v1.6.0 https://github.com/JohnsonRan/luci-app-kixdns /tmp/luci-app-kixdns
-mkdir -p package/new && cp -rf /tmp/luci-app-kixdns/{kixdns,luci-app-kixdns,kixdns-stats} package/new/
-rm -rf feeds/packages/net/daed && cp -rf PATCH/daed-pkg/daed feeds/packages/net/daed
-# 以及 workflow 中「Fetch plugin prebuilt payloads」两步（下载解包预编译载荷）
+mkdir -p feeds/luci/themes/luci-theme-footstrap/po/zh_Hans
+cp PATCH/theme-footstrap-zh/zh_Hans/footstrap.po feeds/luci/themes/luci-theme-footstrap/po/zh_Hans/
+./scripts/feeds update -i luci
+./scripts/feeds install -f -p luci luci-theme-footstrap
 
-cp 1710.config .config
+cp 1710-factory.config .config
 bash scripts/set-build-version.sh .config
 make defconfig
-make -j$(nproc) world 2>&1 | tee build.log
-bash scripts/summarize-build-errors.sh build.log
+bash scripts/check-gemtek-profile-isolation.sh --config .config
+make -j8 world
 ```
 
-构建环境：GNU/Linux（Debian 11+ 推荐）、AMD64、≥4GB 内存、≥25GB 磁盘；依赖见
-[ImmortalWrt 官方文档](https://openwrt.org/docs/guide-developer/build-system/install-buildsystem)。
-本地构建后请确认内核 `.config` 与产物中确实包含 BTF 与两个插件（可直接复用 CI 的
-`Verify plugin integration` 步骤作为检查脚本）。
+UBI 构建使用另一份种子。对照同布局的基线验证 FIT 后，再校验镜像的根文件系统、包版本和内核配置。
 
 ---
 
