@@ -21,7 +21,7 @@ done
 
 # The source snapshot is obtained through GitHub's commit-addressed archive.
 # Match upstream's UTC commit date and history count even without .git.
-sed -i 's/^APPDPI_VERSION:=.*/APPDPI_VERSION:=2026.12.07/; s/^APPDPI_RELEASE:=.*/APPDPI_RELEASE:=982/' \
+sed -i 's/^APPDPI_VERSION:=.*/APPDPI_VERSION:=2026.12.16/; s/^APPDPI_RELEASE:=.*/APPDPI_RELEASE:=1001/' \
     "$appdpi/openwrt/appdpi/Makefile"
 # This ImmortalWrt tree names the libgcc runtime package libgcc.
 sed -i 's/+libgcc1 /+libgcc /g' "$appdpi/openwrt/appdpi/Makefile"

@@ -130,7 +130,7 @@ jobs:
           mkdir -p "$src/appdpi"
           git clone -q --no-checkout https://github.com/anothaDev/luci-theme-vantage.git "$src/vantage"
           git -C "$src/vantage" checkout --detach c17fd6bc6369f9ba9a4d917eeaf8e1c909ddef78
-          gh api repos/SuLingGG/panabit-appdpi/tarball/c0596cacd97ca375de4913cc5429082e8ac074dc |
+          gh api repos/SuLingGG/panabit-appdpi/tarball/563b39e0593db241a96e550f9bb7405893e5fa64 |
             tar -xz --strip-components=1 -C "$src/appdpi"
           bash scripts/prepare-xr1710g-plugins.sh "$src/vantage" "$src/appdpi"
           echo "APPDFI_SRC_DIR=$src/appdpi" >> "$GITHUB_ENV"
@@ -335,8 +335,8 @@ jobs:
             grep -Fx 'daed - 3.2.4-r1' "$manifest"
             grep -Fx 'luci-app-daed - 3.2.4-r1' "$manifest"
             grep -Fx 'luci-theme-vantage - 1.3.2-r1' "$manifest"
-            grep -Fx 'appdpi - 2026.12.07-r982' "$manifest"
-            grep -Fx 'luci-app-appdpi - 2026.12.07-r982' "$manifest"
+            grep -Fx 'appdpi - 2026.12.16-r1001' "$manifest"
+            grep -Fx 'luci-app-appdpi - 2026.12.16-r1001' "$manifest"
             grep -E '^appdpi-rulepack - ' "$manifest"
             if grep -Eq '^(kixdns|kixdns-stats|luci-app-kixdns) - ' "$manifest"; then exit 1; fi
           done
