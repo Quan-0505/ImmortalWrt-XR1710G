@@ -1,22 +1,24 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=mt76
-PKG_RELEASE=2
+PKG_RELEASE:=28
 
 PKG_LICENSE:=BSD-3-Clause-Clear
 PKG_LICENSE_FILES:=
 
 PKG_SOURCE_URL:=https://github.com/openwrt/mt76
 PKG_SOURCE_PROTO:=git
-PKG_SOURCE_DATE:=2026-10-08
-PKG_SOURCE_VERSION:=467ae2e3f190baf737e15e318906da0dc7d0ab91
-PKG_MIRROR_HASH:=2456aeba71bcda19445d539c11f165ab79f5c253345e0c6f6b3b506de01c0fdb
+PKG_SOURCE_DATE:=2026-12-09
+PKG_SOURCE_VERSION:=d51a5f8f10cf69823c7a7711f8b856d868edade4
+PKG_MIRROR_HASH:=5cced3f78fa963a9c3278a0eba8ddf5ec0332209abd507fdee2fc987c0af936f
 
 PKG_MAINTAINER:=Felix Fietkau <nbd@nbd.name>
 PKG_USE_NINJA:=0
 PKG_BUILD_PARALLEL:=1
 
 PKG_CONFIG_DEPENDS += \
+	CONFIG_PACKAGE_MT7996_NPU \
+	CONFIG_PACKAGE_MAC80211_DEBUGFS \
 	CONFIG_PACKAGE_kmod-mt76-usb \
 	CONFIG_PACKAGE_kmod-mt76x02-common \
 	CONFIG_PACKAGE_kmod-mt76x0-common \
@@ -319,6 +321,10 @@ define KernelPackage/mt7921e
   AUTOLOAD:=$(call AutoProbe,mt7921e)
 endef
 
+ifeq ($(CONFIG_TARGET_airoha_an7581_DEVICE_gemtek_xr1710g),y)
+  MODPARAMS.mt7996e:=npu_single_hif=0
+endif
+
 define KernelPackage/mt7996e
   $(KernelPackage/mt76-default)
   TITLE:=MediaTek MT7996E wireless driver
@@ -326,6 +332,22 @@ define KernelPackage/mt7996e
   	   +@KERNEL_RELAY +@DRIVER_11BE_SUPPORT
   FILES:= $(PKG_BUILD_DIR)/mt7996/mt7996e.ko
   AUTOLOAD:=$(call AutoProbe,mt7996e)
+  MENU:=1
+endef
+
+define KernelPackage/mt7996e/config
+  if PACKAGE_kmod-mt7996e
+
+	config PACKAGE_MT7996_NPU
+		bool "Enable Airoha NPU offload"
+		depends on TARGET_airoha_an7581
+		depends on KERNEL_NET_AIROHA_NPU
+		default y
+		help
+		  Build MT76 and MT7996 with Airoha NPU support for hardware
+		  acceleration of traffic between wireless and Ethernet ports.
+
+  endif
 endef
 
 define KernelPackage/mt7990-firmware
@@ -417,6 +439,10 @@ ifdef CONFIG_PACKAGE_MAC80211_MESH
   NOSTDINC_FLAGS += -DCONFIG_MAC80211_MESH
 endif
 
+ifdef CONFIG_PACKAGE_MAC80211_DEBUGFS
+  NOSTDINC_FLAGS += -DCONFIG_MAC80211_DEBUGFS=1
+endif
+
 ifdef CONFIG_PACKAGE_CFG80211_TESTMODE
   NOSTDINC_FLAGS += -DCONFIG_NL80211_TESTMODE
   PKG_MAKE_FLAGS += CONFIG_NL80211_TESTMODE=y
@@ -504,7 +530,7 @@ ifdef CONFIG_PACKAGE_kmod-mt7921e
 endif
 ifdef CONFIG_PACKAGE_kmod-mt7996e
   PKG_MAKE_FLAGS += CONFIG_MT7996E=m
-  ifdef CONFIG_TARGET_airoha_an7581
+  ifeq ($(CONFIG_PACKAGE_MT7996_NPU),y)
     PKG_MAKE_FLAGS += CONFIG_MT76_NPU=y
     PKG_MAKE_FLAGS += CONFIG_MT7996_NPU=y
     NOSTDINC_FLAGS += -DCONFIG_MT76_NPU

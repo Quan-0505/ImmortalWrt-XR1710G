@@ -5,14 +5,6 @@ define Build/an7583-preloader
   cat $(STAGING_DIR_IMAGE)/an7583_$1-bl2.fip >> $@
 endef
 
-define Build/an7583-bl31-uboot
-  $(STAGING_DIR_HOST)/bin/fiptool create \
-		--soc-fw $(STAGING_DIR_IMAGE)/an7583-bl31.lzma \
-		--nt-fw $(STAGING_DIR_IMAGE)/an7583_$1-u-boot.lzma \
-		$(STAGING_DIR_IMAGE)/an7583_$1-bl31-u-boot.fip
-  cat $(STAGING_DIR_IMAGE)/an7583_$1-bl31-u-boot.fip >> $@
-endef
-
 define Device/FitImageLzma
   KERNEL_SUFFIX := -uImage.itb
   KERNEL = kernel-bin | lzma | \
@@ -20,31 +12,20 @@ define Device/FitImageLzma
   KERNEL_NAME := Image
 endef
 
-define Device/airoha_an7583-evb
+define Device/airoha_an7583-evb-multievb
   $(call Device/FitImageLzma)
   DEVICE_VENDOR := Airoha
-  DEVICE_MODEL := AN7583 Evaluation Board (SNAND)
+  DEVICE_MODEL := AN7583 Evaluation Board (Multi-evb)
   DEVICE_PACKAGES := aeonsemi-as21xxx-firmware kmod-leds-pwm \
-	kmod-pwm-airoha kmod-input-gpio-keys-polled
-  DEVICE_DTS := an7583-evb
+	kmod-pwm-airoha kmod-input-gpio-keys-polled kmod-phy-airoha-en8811h
+  DEVICE_DTS := an7583-evb-multievb
+  DEVICE_DTS_OVERLAY := an7583-evb an7583-evb-emmc
   IMAGE/sysupgrade.bin := append-kernel | pad-to 128k | append-rootfs | \
 	pad-rootfs | append-metadata
   ARTIFACT/preloader.bin := an7583-preloader rfb
-  ARTIFACT/bl31-uboot.fip := an7583-bl31-uboot rfb
-  ARTIFACTS := preloader.bin bl31-uboot.fip
+  ARTIFACTS := preloader.bin
 endef
-TARGET_DEVICES += airoha_an7583-evb
-
-define Device/airoha_an7583-evb-emmc
-  DEVICE_VENDOR := Airoha
-  DEVICE_MODEL := AN7583 Evaluation Board (EMMC)
-  DEVICE_DTS := an7583-evb-emmc
-  DEVICE_PACKAGES := kmod-phy-airoha-en8811h
-  ARTIFACT/preloader.bin := an7583-preloader rfb
-  ARTIFACT/bl31-uboot.fip := an7583-bl31-uboot rfb
-  ARTIFACTS := preloader.bin bl31-uboot.fip
-endef
-TARGET_DEVICES += airoha_an7583-evb-emmc
+TARGET_DEVICES += airoha_an7583-evb-multievb
 
 define Device/nokia_xg-040g-mf-common
   $(call Device/FitImageLzma)
@@ -75,7 +56,7 @@ define Device/nokia_xg-040g-mf-ubi
   DEVICE_DTS := an7583-nokia_xg-040g-mf-ubi
   UBOOTENV_IN_UBI := 1
   KERNEL_IN_UBI := 1
-  KERNEL := kernel-bin | gzip
+  KERNEL := kernel-bin | libdeflate-gzip
   KERNEL_INITRAMFS := kernel-bin | lzma | \
 	fit lzma $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb with-initrd | pad-to 128k
   KERNEL_INITRAMFS_SUFFIX := -recovery.itb
@@ -84,8 +65,5 @@ define Device/nokia_xg-040g-mf-ubi
 	fit gzip $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb external-static-with-rootfs | \
 	append-metadata
   DEVICE_PACKAGES += fitblk
-  ARTIFACT/bl31-uboot.fip := an7583-bl31-uboot nokia_xg-040g-mf
-  ARTIFACT/preloader.bin := an7583-preloader nokia_xg-040g-mf
-  ARTIFACTS := bl31-uboot.fip preloader.bin
 endef
 TARGET_DEVICES += nokia_xg-040g-mf-ubi

@@ -1,49 +1,8 @@
-define Build/an7581-emmc-bl2-bl31-uboot
-  head -c $$((0x800)) /dev/zero > $@
-  cat $(STAGING_DIR_IMAGE)/an7581_$1-bl2.fip >> $@
-  dd if=$(STAGING_DIR_IMAGE)/an7581_$1-bl31-u-boot.fip of=$@ bs=1 seek=$$((0x20000)) conv=notrunc
-endef
-
 define Build/an7581-preloader
   $(STAGING_DIR_HOST)/bin/fiptool create \
 		--tb-fw $(STAGING_DIR_IMAGE)/an7581-bl2.bin \
 		$(STAGING_DIR_IMAGE)/an7581_$1-bl2.fip
   cat $(STAGING_DIR_IMAGE)/an7581_$1-bl2.fip >> $@
-endef
-
-define Build/an7581-bl31-uboot
-  $(STAGING_DIR_HOST)/bin/fiptool create \
-		--soc-fw $(STAGING_DIR_IMAGE)/an7581-bl31.lzma \
-		--nt-fw $(STAGING_DIR_IMAGE)/an7581_$1-u-boot.lzma \
-		$(STAGING_DIR_IMAGE)/an7581_$1-bl31-u-boot.fip
-  cat $(STAGING_DIR_IMAGE)/an7581_$1-bl31-u-boot.fip >> $@
-endef
-
-define Build/an7581-chainloader
-  $(INSTALL_DIR) $(KDIR)/chainload-fit-$(notdir $@)
-  @if [ -f "$(STAGING_DIR_IMAGE)/an7581_$1-u-boot.lzma" ]; then \
-    KERNEL="$(STAGING_DIR_IMAGE)/an7581_$1-u-boot.lzma"; \
-    COMP="lzma"; \
-  else \
-    KERNEL="$(STAGING_DIR_IMAGE)/an7581_$1-u-boot.bin"; \
-    COMP="none"; \
-  fi; \
-  $(TOPDIR)/scripts/mkits.sh \
-    -D $(DEVICE_NAME) \
-    -o $(KDIR)/chainload-fit-$(notdir $@)/u-boot.its \
-    -k $$KERNEL \
-    -C $$COMP \
-    -a 0x80200000 -e 0x80200000 \
-    -c conf-uboot \
-    -A arm64 -v u-boot \
-    -d $(STAGING_DIR_IMAGE)/an7581_$1-u-boot.dtb \
-    -s 0x82000000
-  PATH=$(LINUX_DIR)/scripts/dtc:$(PATH) \
-    $(STAGING_DIR_HOST)/bin/mkimage \
-    -D "-i $(KDIR)/chainload-fit-$(notdir $@)" \
-    -f $(KDIR)/chainload-fit-$(notdir $@)/u-boot.its \
-    $(STAGING_DIR_IMAGE)/an7581_$1-chainload-u-boot.itb
-  cat $(STAGING_DIR_IMAGE)/an7581_$1-chainload-u-boot.itb >> $@
 endef
 
 define Device/FitImageLzma
@@ -52,42 +11,20 @@ define Device/FitImageLzma
 	KERNEL_NAME := Image
 endef
 
-define Device/airoha_an7581-evb
+define Device/airoha_an7581-evb-multievb
   $(call Device/FitImageLzma)
   DEVICE_VENDOR := Airoha
-  DEVICE_MODEL := AN7581 Evaluation Board (SNAND)
-  DEVICE_PACKAGES := kmod-leds-pwm kmod-pwm-airoha kmod-input-gpio-keys-polled
-  DEVICE_DTS := an7581-evb
+  DEVICE_MODEL := AN7581 Evaluation Board (Multi-evb)
+  DEVICE_PACKAGES := kmod-leds-pwm kmod-pwm-airoha kmod-input-gpio-keys-polled airoha-en7581-npu-firmware \
+    kmod-mt7992-firmware airoha-en7581-mt7996-npu-firmware kmod-mt7996-firmware wpad-openssl \
+    kmod-sound-soc-an7581-wm8960
+  DEVICE_DTS := an7581-evb-multievb
+  DEVICE_DTS_OVERLAY := an7581-evb an7581-evb-emmc-eagle an7581-evb-emmc-kite
   IMAGE/sysupgrade.bin := append-kernel | pad-to 128k | append-rootfs | pad-rootfs | append-metadata
   ARTIFACT/preloader.bin := an7581-preloader rfb
-  ARTIFACT/bl31-uboot.fip := an7581-bl31-uboot rfb
-  ARTIFACTS := preloader.bin bl31-uboot.fip
+  ARTIFACTS := preloader.bin
 endef
-TARGET_DEVICES += airoha_an7581-evb
-
-define Device/airoha_an7581-evb-emmc-eagle
-  DEVICE_VENDOR := Airoha
-  DEVICE_MODEL := AN7581 Evaluation Board (eMMC + Eagle)
-  DEVICE_DTS := an7581-evb-emmc-eagle
-  DEVICE_PACKAGES := airoha-en7581-mt7996-npu-firmware \
-		    kmod-mt7996-firmware wpad-openssl
-  ARTIFACT/preloader.bin := an7581-preloader rfb
-  ARTIFACT/bl31-uboot.fip := an7581-bl31-uboot rfb
-  ARTIFACTS := preloader.bin bl31-uboot.fip
-endef
-TARGET_DEVICES += airoha_an7581-evb-emmc-eagle
-
-define Device/airoha_an7581-evb-emmc-kite
-  DEVICE_VENDOR := Airoha
-  DEVICE_MODEL := AN7581 Evaluation Board (eMMC + Kite)
-  DEVICE_DTS := an7581-evb-emmc-kite
-  DEVICE_PACKAGES := airoha-en7581-npu-firmware \
-		    kmod-mt7992-firmware wpad-openssl
-  ARTIFACT/preloader.bin := an7581-preloader rfb
-  ARTIFACT/bl31-uboot.fip := an7581-bl31-uboot rfb
-  ARTIFACTS := preloader.bin bl31-uboot.fip
-endef
-TARGET_DEVICES += airoha_an7581-evb-emmc-kite
+TARGET_DEVICES += airoha_an7581-evb-multievb
 
 define Device/gemtek_w1700k-ubi
   DEVICE_VENDOR := Gemtek
@@ -115,14 +52,12 @@ define Device/gemtek_w1700k-ubi
   PAGESIZE := 2048
   UBOOTENV_IN_UBI := 1
   KERNEL_IN_UBI := 1
-  KERNEL := kernel-bin | gzip
+  KERNEL := kernel-bin | libdeflate-gzip
   KERNEL_INITRAMFS := kernel-bin | lzma | \
 	fit lzma $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb with-initrd | pad-to 128k
   KERNEL_INITRAMFS_SUFFIX := -recovery.itb
   IMAGES := sysupgrade.itb
   IMAGE/sysupgrade.itb := append-kernel | fit gzip $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb external-static-with-rootfs | append-metadata
-  ARTIFACTS := chainload-uboot.itb
-  ARTIFACT/chainload-uboot.itb := an7581-chainloader gemtek_w1700k
   SOC := an7581
 endef
 TARGET_DEVICES += gemtek_w1700k-ubi
@@ -135,10 +70,9 @@ define Device/nokia_valyrian
     kmod-i2c-gpio kmod-iio-richtek-rtq6056 \
     kmod-sfp aeonsemi-as21xxx-firmware \
     kmod-mt7996-firmware airoha-en7581-mt7996-npu-firmware \
-    kmod-usb3
+    kmod-usb3 automount
   ARTIFACT/preloader.bin := an7581-preloader nokia_valyrian
-  ARTIFACT/bl31-uboot.fip := an7581-bl31-uboot nokia_valyrian
-  ARTIFACTS := preloader.bin bl31-uboot.fip
+  ARTIFACTS := preloader.bin
 endef
 TARGET_DEVICES += nokia_valyrian
 
@@ -151,7 +85,7 @@ define Device/nokia_xg-040g-md-common
   UBINIZE_OPTS := -E 5
   DEVICE_PACKAGES := kmod-gpio-button-hotplug kmod-leds-gpio \
 	kmod-phy-airoha-en8811h kmod-regulator-userspace-consumer \
-	kmod-usb-ledtrig-usbport kmod-usb3 kmod-airoha-en7572 \
+	kmod-usb-ledtrig-usbport kmod-usb3 automount kmod-airoha-en7572 \
 	kmod-airoha-xpon airoha-ponctl airoha-pond
 endef
 
@@ -173,7 +107,7 @@ define Device/nokia_xg-040g-md-ubi
   DEVICE_DTS := an7581-nokia_xg-040g-md-ubi
   UBOOTENV_IN_UBI := 1
   KERNEL_IN_UBI := 1
-  KERNEL := kernel-bin | gzip
+  KERNEL := kernel-bin | libdeflate-gzip
   KERNEL_INITRAMFS := kernel-bin | lzma | \
 	fit lzma $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb with-initrd | pad-to 128k
   KERNEL_INITRAMFS_SUFFIX := -recovery.itb
@@ -182,9 +116,6 @@ define Device/nokia_xg-040g-md-ubi
 	fit gzip $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb external-static-with-rootfs | \
 	append-metadata
   DEVICE_PACKAGES += fitblk
-  ARTIFACT/bl31-uboot.fip := an7581-bl31-uboot nokia_xg-040g-md
-  ARTIFACT/preloader.bin := an7581-preloader nokia_xg-040g-md
-  ARTIFACTS := bl31-uboot.fip preloader.bin
 endef
 TARGET_DEVICES += nokia_xg-040g-md-ubi
 
@@ -231,7 +162,7 @@ define Device/gemtek_xr1710g-common
   PAGESIZE := 2048
   UBOOTENV_IN_UBI := 1
   KERNEL_IN_UBI := 1
-  KERNEL := kernel-bin | gzip
+  KERNEL := kernel-bin | libdeflate-gzip
   KERNEL_INITRAMFS := kernel-bin | lzma | \
 	fit lzma $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb with-initrd | pad-to 128k
   KERNEL_INITRAMFS_SUFFIX := -recovery.itb
@@ -246,13 +177,6 @@ define Device/gemtek_xr1710g
   DEVICE_DTS := an7581-xr1710g
   $(call Device/gemtek_xr1710g-common)
   SUPPORTED_DEVICES := gemtek,xr1710g
-  # 本仓库额外保险（上游用「前置 DEVICE_DTS」修同一问题）：FIT 阶段的 DTB 路径写
-  # 字面量。镜像配方展开时 DEVICE_DTS 可能退回 Device/Default 的空值（实测 SOC 未
-  # 定义 → "-xr1710g-ubi"），mkits.sh 因此找不到已编译好的 DTB。下面两行位于 common
-  # 之后，以 := 覆盖 common 里的同名配方 —— 这是当前设备上已验证可启动的写法，
-  # 与上游的 DEVICE_DTS 前置改动并存。
-  IMAGE/sysupgrade.itb := append-kernel | fit gzip $$(KDIR)/image-an7581-xr1710g.dtb external-static-with-rootfs | append-metadata
-  KERNEL_INITRAMFS := kernel-bin | lzma | fit lzma $$(KDIR)/image-an7581-xr1710g.dtb with-initrd | pad-to 128k
 endef
 TARGET_DEVICES += gemtek_xr1710g
 
@@ -264,9 +188,6 @@ define Device/gemtek_xr1710g-ubi
   # list at one line per layout. Matches gemtek_xg2010g-ubi in this file.
   DEVICE_VARIANT := UBI
   SUPPORTED_DEVICES := gemtek,xr1710g-ubi
-  # 同上：字面量 DTB 路径，覆盖 common 里的 $$(firstword $$(DEVICE_DTS)) 版本。
-  IMAGE/sysupgrade.itb := append-kernel | fit gzip $$(KDIR)/image-an7581-gemtek-xr1710g-ubi.dtb external-static-with-rootfs | append-metadata
-  KERNEL_INITRAMFS := kernel-bin | lzma | fit lzma $$(KDIR)/image-an7581-gemtek-xr1710g-ubi.dtb with-initrd | pad-to 128k
   DEVICE_COMPAT_VERSION := 2.0
   DEVICE_COMPAT_MESSAGE := Firmware requires the XR1710G OpenWrt U-Boot UBI layout \
        with bl2 at 0x00000000 and the UBI partition extending from \
@@ -277,11 +198,6 @@ TARGET_DEVICES += gemtek_xr1710g-ubi
 
 define Device/gemtek_xg2010g-common
   DEVICE_VENDOR := Gemtek
-  DEVICE_COMPAT_VERSION := 2.0
-  DEVICE_COMPAT_MESSAGE := Firmware requires the XG2010G OpenWrt U-Boot UBI layout \
-       with bl2 at 0x00000000 and ubi starting at 0x00020000, containing \
-       fip, ubootenv, ubootenv2, factory and fit. Do not force an upgrade from \
-       the legacy 0x00600000 layout. Preserve bl2 and the boot/calibration volumes.
   DEVICE_PACKAGES := fitblk kmod-leds-gpio kmod-gpio-button-hotplug \
 	kmod-phy-airoha-en8811h kmod-phy-realtek rtl826x-firmware \
 	kmod-nf-conntrack-bridge kmod-nft-bridge \
@@ -305,25 +221,42 @@ define Device/gemtek_xg2010g-common
   SOC := an7581
 endef
 
+define Device/gemtek_xg2010g-ubi-common
+  # Only the UBI layout keeps everything but the preloader inside the UBI
+  # volumes, so the 2.0 compat version and its warning belong to the -ubi
+  # variants rather than to the vendor layout of Device/gemtek_xg2010g.
+  DEVICE_VARIANT := UBI
+  DEVICE_COMPAT_VERSION := 2.0
+  DEVICE_COMPAT_MESSAGE := Firmware requires the XG2010G OpenWrt U-Boot UBI layout \
+       with bl2 at 0x00000000 and ubi starting at 0x00020000, containing \
+       fip, ubootenv, ubootenv2, factory and fit. Do not force an upgrade from \
+       the legacy 0x00600000 layout. Preserve bl2 and the boot/calibration volumes.
+endef
+
+define Device/gemtek_xg2010g
+  # DEVICE_DTS must be set before the common block: the common IMAGE line
+  # uses := and freezes $(firstword $(DEVICE_DTS)) at eval time.
+  DEVICE_DTS := an7581-xg2010g
+  $(call Device/gemtek_xg2010g-common)
+  DEVICE_MODEL := XG2010G
+  SUPPORTED_DEVICES := gemtek,xg2010g
+endef
+TARGET_DEVICES += gemtek_xg2010g
+
 define Device/gemtek_xg2010g-ubi
   # DEVICE_DTS must be set before the common block: the common IMAGE line
   # uses := and freezes $(firstword $(DEVICE_DTS)) at eval time.
   DEVICE_DTS := an7581-gemtek-xg2010g-ubi
   $(call Device/gemtek_xg2010g-common)
+  $(call Device/gemtek_xg2010g-ubi-common)
   DEVICE_MODEL := XG2010G
-  DEVICE_VARIANT := UBI
-  SUPPORTED_DEVICES := gemtek,xg2010g-ubi gemtek,xg2010g
+  # One image covers the 1 GiB and 2 GiB boards: U-Boot publishes the DRAM
+  # size detected by BL2, which overrides the fallback in the device tree.
+  # The 2 GiB compatibles are kept so upgrades from the old variant work.
+  SUPPORTED_DEVICES := gemtek,xg2010g-ubi gemtek,xg2010g \
+	gemtek,xg2010g-2g-ubi gemtek,xg2010g-2g
 endef
 TARGET_DEVICES += gemtek_xg2010g-ubi
-
-define Device/gemtek_xg2010g-2g-ubi
-  DEVICE_DTS := an7581-gemtek-xg2010g-2g-ubi
-  $(call Device/gemtek_xg2010g-common)
-  DEVICE_MODEL := XG2010G (2 GiB)
-  DEVICE_VARIANT := UBI
-  SUPPORTED_DEVICES := gemtek,xg2010g-2g-ubi gemtek,xg2010g-2g
-endef
-TARGET_DEVICES += gemtek_xg2010g-2g-ubi
 
 define Device/quantum_q1000k-ubi
   DEVICE_VENDOR := Quantum Fiber
@@ -342,7 +275,7 @@ define Device/quantum_q1000k-ubi
   PAGESIZE := 2048
   UBOOTENV_IN_UBI := 1
   KERNEL_IN_UBI := 1
-  KERNEL := kernel-bin | gzip
+  KERNEL := kernel-bin | libdeflate-gzip
   KERNEL_INITRAMFS := kernel-bin | lzma | \
 	fit lzma $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb with-initrd | pad-to 128k
   KERNEL_INITRAMFS_SUFFIX := -recovery.itb
