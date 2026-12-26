@@ -1,11 +1,11 @@
 {
   "repository": "Quan-0505/rust-daed",
-  "tag": "v3.2.4",
+  "tag": "v3.3.0",
   "asset": "rust-daed-r2s-v2.apk",
-  "archive_sha256": "f03d66645fe0d89031ae4af1526474e861e394ea51f639f66b53bf95b61dc964",
-  "binary_sha256": "acf5a903276a929bd9663e4ce7eade5e551178c6c5f7886f6eb1cac2c62f9411",
-  "binary_version": "version=v3.2.4",
-  "ui_revision": "12548f7352a0",
-  "web_files": 103,
-  "source_commit": "39f33e56a4009b8dd85252ca09d5f7dcfdfbdd02"
+  "archive_sha256": "035a6a1318cb6c4214dd938637c0310f6b767efe2443b3e9f2db6d3dcbf1fba7",
+  "binary_sha256": "1b0a33b95be4e175ff2dab5e36d3e0a2b2fe9a9314c6f285fde4f1ba978492b3",
+  "binary_version": "version=v3.3.0",
+  "ui_revision": "4364e351d455",
+  "web_files": 107,
+  "source_commit": "d9512df3a05390d3d65d0058ce77b714011fab79"
 }

@@ -16,6 +16,8 @@ REQUIRED = {
     "usr/share/daed/geoip.dat",
     "usr/share/daed/geosite.dat",
     "usr/share/daed/web/index.html",
+    "usr/share/daed/web/embed-luci.css",
+    "usr/share/daed/web/embed-luci.js",
 }
 WEB_ROOT = "usr/share/daed/web/"
 

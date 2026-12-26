@@ -1,0 +1,9 @@
+#!/bin/sh
+
+[ -s /www/luci-static/vantage/vantage.css ] || exit 0
+
+uci -q set luci.themes.Vantage='/luci-static/vantage'
+uci -q set luci.main.mediaurlbase='/luci-static/vantage'
+uci -q commit luci
+
+exit 0

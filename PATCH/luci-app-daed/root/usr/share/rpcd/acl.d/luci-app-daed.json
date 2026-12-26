@@ -1,6 +1,16 @@
 {
-  "luci-app-daed": {
-    "description": "Read daed management endpoint",
-    "read": { "uci": [ "daed" ] }
-  }
+	"luci-app-daed": {
+		"description": "Grant access to Rust DAED embedded console, configuration port and service status",
+		"read": {
+			"ubus": {
+				"rc": [ "list" ]
+			},
+			"uci": [ "daed" ]
+		},
+		"write": {
+			"ubus": {
+				"rc": [ "init" ]
+			}
+		}
+	}
 }

@@ -1,8 +1,8 @@
-# Pinned Rust daed v3.2.4
+# Pinned Rust daed v3.3.0
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=daed
-PKG_VERSION:=3.2.4
+PKG_VERSION:=3.3.0
 PKG_RELEASE:=1
 PKG_LICENSE:=AGPL-3.0-only
 PKG_MAINTAINER:=Quan-0505
